@@ -13,10 +13,22 @@ new version and date.
   letter before it leaves, each miss moving the departure clock a minute on. Against the computer,
   which picks a word at random from about three thousand in your language by its level, between
   two on one device (the word typed behind a curtain) or online, each setting the other's word.
+- A search in the catalogue and in the games' list, by name, line or way of playing; the newest
+  game labelled new for its first weeks; and the launcher's five games turning day by day, the
+  main game and the newest always among them.
+
+### Changed
+
+- The room's button in a game's masthead opens a card about the room in place (both players, the
+  link to pass on, the way to your rooms) instead of leaving for the list; on phones it keeps to
+  the title's line.
+- Coming back into a room by any way takes your seat back at once, without asking.
+- Leaving or deleting a room is asked in a ticket that says what will happen.
 
 ### Fixed
 
 - Code Crack's pass-the-phone curtain puts the keyboard's focus on its button, as it meant to.
+- On phones, a rival away no longer leaves you without their link: the room's bar offers it again.
 
 ## [0.12.1] - 2026-12-05
 

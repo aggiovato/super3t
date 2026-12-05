@@ -6,14 +6,25 @@ import {
   DOCUMENT,
   inject,
   resource,
+  signal,
   type Signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { GAMES, type GameId } from '@catalog';
+import { GAMES, type GameId, isNewGame } from '@catalog';
 import { Translator } from '@i18n';
 import { GAME_PREVIEWS } from '@library';
 import { type GameRecord, GameRepository } from '@storage';
-import { Backdrop, DeckArrow, edgeSwipe, flapDigits, injectBack, LevelBars, SplitFlap } from '@ui';
+import {
+  Backdrop,
+  DeckArrow,
+  edgeSwipe,
+  flapDigits,
+  injectBack,
+  LevelBars,
+  matchesSearch,
+  SearchField,
+  SplitFlap,
+} from '@ui';
 
 /** A game's record against the computer on this device: games won and lost. */
 interface Record {
@@ -46,7 +57,7 @@ function recordOf(records: readonly GameRecord[]): Record {
 @Component({
   selector: 'app-catalogue-page',
   host: { '[class.arrived]': 'arrived' },
-  imports: [Backdrop, DeckArrow, LevelBars, NgComponentOutlet, RouterLink, SplitFlap],
+  imports: [Backdrop, DeckArrow, LevelBars, NgComponentOutlet, RouterLink, SearchField, SplitFlap],
   templateUrl: './catalogue-page.html',
   styleUrl: './catalogue-page.css',
 })
@@ -78,11 +89,15 @@ export class CataloguePage {
     },
   });
 
+  /** What is searched for: the games whose name, line or ways of playing answer it stay. */
+  protected readonly query = signal('');
+
   protected readonly games = computed(() => {
     const t = this.t();
     const words = t.catalogue;
     const kept = this.kept.value();
-    return GAMES.map((game, index) => {
+    const now = Date.now();
+    const games = GAMES.map((game, index) => {
       const mine = kept?.get(game.id);
       const record = mine?.record ?? { won: 0, lost: 0 };
       const played = record.won + record.lost > 0;
@@ -104,9 +119,21 @@ export class CataloguePage {
         difficulty: game.difficulty,
         record: played ? [flapDigits(record.won), flapDigits(record.lost)] : null,
         playing: mine?.playing ?? false,
-        label: words.cardLabel(t.games[game.id], minutes, difficulty, recordWords),
+        // The newest game, while it is new (the stamp gives way to one under way).
+        fresh: isNewGame(game, now),
+        label: words.cardLabel(
+          isNewGame(game, now)
+            ? `${t.games[game.id]}, ${t.library.new.toLowerCase()}`
+            : t.games[game.id],
+          minutes,
+          difficulty,
+          recordWords,
+        ),
       };
     });
+    return games.filter((game) =>
+      matchesSearch(this.query(), game.name, game.blurb, ...game.modes),
+    );
   });
 
   /**

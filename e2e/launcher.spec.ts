@@ -15,11 +15,13 @@ test.beforeEach(async ({ page }) => {
 const trip = (page: import('@playwright/test').Page) =>
   page.getByRole('region', { name: 'Your next trip' });
 
-test('the first visit boards Super 3T, and every game is one tap away', async ({ page }) => {
+test('the first visit boards Super 3T, and the day’s games are one tap away', async ({ page }) => {
+  // The counter turns by the day: the newest game is on it while new.
+  await page.clock.setFixedTime(new Date('2026-12-06T12:00:00Z'));
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Super 3T' })).toBeVisible();
   await expect(trip(page).getByRole('heading', { name: 'Super 3T' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ship Sink' })).toHaveAttribute('href', '/fleet');
+  await expect(page.getByRole('link', { name: 'Stop Spell' })).toHaveAttribute('href', '/spell');
   await trip(page).getByRole('link', { name: 'Play: Super 3T' }).click();
   await expect(page).toHaveURL(/\/super3t$/);
 });
@@ -94,4 +96,37 @@ test('the launcher leads to the catalogue, every game a ticket that opens it', a
   );
   await tickets.filter({ hasText: 'Boxes' }).click();
   await expect(page).toHaveURL(/\/dots$/);
+});
+
+test('the catalogue finds games as they are searched, and labels the newest new', async ({
+  page,
+}) => {
+  // The day Stop Spell joined: the newest, new for its first weeks.
+  await page.clock.setFixedTime(new Date('2026-12-06T12:00:00Z'));
+  await page.goto('/games');
+  const tickets = page.getByRole('list').getByRole('link');
+  await expect(tickets).toHaveCount(7);
+  const spell = tickets.filter({ hasText: 'Stop Spell' });
+  await expect(spell.locator('.stamp')).toHaveText('New');
+  await expect(spell).toHaveAccessibleName(/^Stop Spell, new: /);
+
+  const search = page.getByRole('searchbox', { name: 'Find a game' });
+  await search.fill('código');
+  await expect(tickets).toHaveCount(0);
+  await search.fill('code');
+  await expect(tickets).toHaveCount(1);
+  await expect(tickets.first()).toContainText('Code Crack');
+  await search.fill('zzz');
+  await expect(page.getByText('No game matches “zzz”.')).toBeVisible();
+  await search.fill('');
+  await expect(tickets).toHaveCount(7);
+});
+
+test('the launcher holds five games, the newest among them with its label', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-06T12:00:00Z'));
+  await page.goto('/');
+  const counter = page.locator('app-launcher-games').getByRole('link');
+  await expect(counter).toHaveCount(5);
+  await expect(counter.first()).toContainText('Super 3T');
+  await expect(counter.filter({ hasText: 'Stop Spell' }).locator('.stamp')).toHaveText('New');
 });

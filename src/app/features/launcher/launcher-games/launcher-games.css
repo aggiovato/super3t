@@ -150,6 +150,7 @@
 }
 
 .game {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 1.5);
@@ -280,4 +281,23 @@
   :host-context(:root:not([data-motion='full'])) .game {
     transition: none;
   }
+}
+
+/* The newest game, while it is new: the catalogue's stamp, set on the ticket's corner. */
+.stamp {
+  position: absolute;
+  top: calc(-1 * var(--spacing-stack-tight));
+  right: var(--spacing-stack-tight);
+  z-index: 1;
+  padding: calc(var(--spacing) * 0.5) var(--spacing-stack-tight);
+  border: var(--border-hairline) solid var(--color-fg-strong);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-panel);
+  color: var(--color-fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  rotate: 4deg;
 }

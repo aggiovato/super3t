@@ -1,20 +1,23 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, computed, inject, output } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Translator } from '@i18n';
-import { GAMES, type GameId } from '@catalog';
+import { GAMES, isNewGame, type GameId } from '@catalog';
 import { ACTIVE_GAME } from '@match';
+import { matchesSearch, SearchField } from '@ui';
 import { GAME_PREVIEWS } from './game-previews';
 
 /**
  * The family of games from the catalog: a banner for the featured one (Super 3T, the main game), then
- * a card for each other game, each with its own drawn preview (`GAME_PREVIEWS`). The game on screen is marked as playing (`aria-current`). Every game is
+ * a card for each other game, each with its own drawn preview (`GAME_PREVIEWS`), under a field that
+ * finds them by name or line. The game on screen is marked as playing (`aria-current`), the newest
+ * labelled new while it is (`isNewGame`). Every game is
  * saved, so going to another loses nothing. Shown in the page's aside on wide screens and in the
  * games dialog on narrower ones.
  */
 @Component({
   selector: 'app-game-library',
-  imports: [RouterLink, NgComponentOutlet],
+  imports: [NgComponentOutlet, RouterLink, SearchField],
   templateUrl: './game-library.html',
   styleUrl: './game-library.css',
 })
@@ -30,16 +33,22 @@ export class GameLibrary {
   /** A preview framed tight on its board, for the smaller cards. */
   protected readonly square = { square: true };
 
-  protected readonly cards = computed(() =>
-    GAMES.map(({ id, featured }) => ({
-      id,
-      featured,
-      name: this.t().games[id],
-      blurb: this.t().library.blurbs[id],
-      preview: this.previews[id],
-      playing: id === this.current,
-    })),
-  );
-  protected readonly banner = computed(() => this.cards().find((card) => card.featured)!);
+  /** What is searched for: the games whose name or line answer it stay. */
+  protected readonly query = signal('');
+
+  protected readonly cards = computed(() => {
+    const now = Date.now();
+    return GAMES.map((game) => ({
+      id: game.id,
+      featured: game.featured,
+      name: this.t().games[game.id],
+      blurb: this.t().library.blurbs[game.id],
+      preview: this.previews[game.id],
+      playing: game.id === this.current,
+      fresh: isNewGame(game, now),
+    })).filter((card) => matchesSearch(this.query(), card.name, card.blurb));
+  });
+  /** The main game's banner, unless the search leaves it out. */
+  protected readonly banner = computed(() => this.cards().find((card) => card.featured) ?? null);
   protected readonly rest = computed(() => this.cards().filter((card) => !card.featured));
 }

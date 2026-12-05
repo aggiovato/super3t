@@ -17,12 +17,25 @@
     (click)="back()"
   ></button>
 
+  <app-search-field
+    class="search"
+    [label]="t().library.search"
+    [value]="query()"
+    (searched)="query.set($event)"
+  />
+
+  @if (games().length === 0) {
+    <p class="none" role="status">{{ t().library.noMatch(query()) }}</p>
+  }
+
   <ul class="games" role="list">
     @for (game of games(); track game.id) {
       <li class="slot" [style.--order]="$index">
         <a class="ticket" [routerLink]="['/', game.id]" [attr.aria-label]="game.label">
           @if (game.playing) {
             <span class="stamp" aria-hidden="true">{{ t().catalogue.playing }}</span>
+          } @else if (game.fresh) {
+            <span class="stamp new" aria-hidden="true">{{ t().library.new }}</span>
           }
           <span class="scene" aria-hidden="true">
             <ng-container [ngComponentOutlet]="game.preview" [ngComponentOutletInputs]="square" />

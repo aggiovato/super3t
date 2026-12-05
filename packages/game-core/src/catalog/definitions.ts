@@ -28,6 +28,7 @@ export const SUPER3T_GAME = {
   featured: true,
   minutes: 10,
   difficulty: 3,
+  added: '2026-11-20',
   rules: {
     legalMoves: super3t.legalMoves,
     replay: super3t.replay,
@@ -47,6 +48,7 @@ export const CLASSIC_GAME = {
   featured: false,
   minutes: 1,
   difficulty: 1,
+  added: '2026-11-22',
   rules: {
     legalMoves: classic.legalMoves,
     replay: classic.replay,
@@ -69,6 +71,7 @@ export const DOTS_GAME = {
   featured: false,
   minutes: 5,
   difficulty: 2,
+  added: '2026-11-22',
   rules: {
     legalMoves: dots.legalMoves,
     replay: dots.replay,
@@ -89,6 +92,7 @@ export const FLEET_GAME = {
   featured: false,
   minutes: 10,
   difficulty: 2,
+  added: '2026-11-24',
   rules: {
     legalMoves: fleet.legalMoves,
     replay: fleet.replay,
@@ -120,6 +124,7 @@ export const CRACK_GAME = {
   featured: false,
   minutes: 5,
   difficulty: 2,
+  added: '2026-11-29',
   rules: {
     legalMoves: crack.legalMoves,
     replay: crack.replay,
@@ -154,6 +159,7 @@ export const DROP_GAME = {
   featured: false,
   minutes: 5,
   difficulty: 1,
+  added: '2026-12-05',
   rules: {
     legalMoves: drop.legalMoves,
     replay: drop.replay,
@@ -178,6 +184,7 @@ export const SPELL_GAME = {
   featured: false,
   minutes: 5,
   difficulty: 1,
+  added: '2026-12-06',
   rules: {
     legalMoves: spell.legalMoves,
     replay: spell.replay,

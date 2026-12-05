@@ -149,3 +149,27 @@
     transition: none;
   }
 }
+
+/*
+ * The search over the games, first, held at the top while the list scrolls under it (on the
+ * page's own surface, so the cards pass behind it); when nothing answers it, a line says so.
+ */
+.search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: var(--spacing-stack);
+  padding-block: var(--spacing-stack-tight);
+  background: var(--library-surface, var(--color-surface-panel));
+}
+
+/* A card scrolled into view (the game on screen) stops below the search, never under it. */
+.game {
+  scroll-margin-top: 4.5rem;
+}
+
+.none {
+  margin: var(--spacing-stack) 0;
+  color: var(--color-fg);
+  text-align: center;
+}

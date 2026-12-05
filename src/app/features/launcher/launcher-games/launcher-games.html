@@ -25,6 +25,9 @@
     @for (game of games(); track game.id) {
       <li>
         <a class="game" [routerLink]="['/', game.id]">
+          @if (game.fresh) {
+            <span class="stamp" aria-hidden="true">{{ t().library.new }}</span>
+          }
           <span class="preview" aria-hidden="true">
             <ng-container [ngComponentOutlet]="game.preview" [ngComponentOutletInputs]="square" />
             <app-split-flap class="platform" [char]="game.platform" />

@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { newestGame } from '@catalog';
 import { ACTIVE_GAME } from '@match';
 import { GameLibrary } from './game-library';
 import { GAME_PREVIEWS } from './game-previews';
@@ -72,5 +73,37 @@ describe('GameLibrary', () => {
       new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }),
     );
     expect(chosen).toEqual(['dots']);
+  });
+
+  it('finds games as they are searched, by name or by their line, and says when none is', () => {
+    const { fixture } = render(null);
+    const element = fixture.nativeElement as HTMLElement;
+    const search = element.querySelector<HTMLInputElement>('input[type="search"]');
+    expect(search?.getAttribute('aria-label')).toBe('Find a game');
+    const typed = (text: string) => {
+      search!.value = text;
+      search!.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      return [...element.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+    };
+    expect(typed('train')).toEqual(['/crack', '/drop', '/spell']);
+    expect(typed('BOXES')).toEqual(['/dots']);
+    expect(typed('nothing like it')).toEqual([]);
+    expect(element.textContent).toContain('No game matches “nothing like it”.');
+    expect(typed('')).toHaveLength(7);
+  });
+
+  it('labels the newest game as new', () => {
+    // On the day the newest game joined: the spec never ages out of its weeks as new.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.parse(`${newestGame().added}T12:00:00Z`));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const { fixture } = render(null);
+    const element = fixture.nativeElement as HTMLElement;
+    const spell = element.querySelector('a[href="/spell"]');
+    expect(spell?.querySelector('.badge.new')?.textContent?.trim()).toBe('New');
+    expect(element.querySelectorAll('.badge.new')).toHaveLength(1);
   });
 });
