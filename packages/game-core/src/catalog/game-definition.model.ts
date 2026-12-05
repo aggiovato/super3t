@@ -125,5 +125,7 @@ export interface GameDefinition<
   readonly minutes: number;
   /** How hard it is to learn, from 1 (the classic game) to 3 (Super 3T). */
   readonly difficulty: 1 | 2 | 3;
+  /** When it joined the family (its release's date, `YYYY-MM-DD`): the newest is shown as new. */
+  readonly added: string;
   readonly rules: GameRules<S, M>;
 }

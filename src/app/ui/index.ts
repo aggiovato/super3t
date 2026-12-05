@@ -4,6 +4,7 @@ export type { CellView } from './board-cell/cell-view.model';
 export { Button, type ButtonVariant } from './button/button';
 export { Choice } from './choice/choice';
 export { ClosingMark } from './closing-mark/closing-mark';
+export { ConfirmTicket } from './confirm-ticket/confirm-ticket';
 export { DeckArrow } from './deck-arrow/deck-arrow';
 export { DepartureBoard } from './departure-board/departure-board';
 export type { FlapTile } from './departure-board/flap-tile.model';
@@ -21,10 +22,12 @@ export {
   type FlipOptions,
 } from './dom/flip';
 export { injectMediaQuery } from './dom/media-query';
+export { matchesSearch } from './dom/text-search';
 export { NARROW_LAYOUT, WIDE_LAYOUT } from './dom/layout-queries';
 export { swipeToClose } from './dom/swipe-to-close';
 export { trackTear } from './dom/ticket-tear';
 export { Icon, type IconName } from './icon/icon';
+export { SearchField } from './search-field/search-field';
 export { SplitFlap } from './split-flap/split-flap';
 export { Ticket } from './ticket/ticket';
 export { TicketHead } from './ticket-head/ticket-head';

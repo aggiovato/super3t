@@ -10,13 +10,19 @@ const status = (page: Page) => page.getByRole('status');
 const cell = (page: Page, at: number) =>
   page.getByRole('button', { name: new RegExp(`^Cell ${at + 1},`) });
 const online = (page: Page) => page.getByRole('region', { name: 'Online' });
-/** All well in the room: the masthead's room link says so (the panel then stays away). */
-const allWell = (page: Page) => page.getByRole('link', { name: 'Room: all well' });
-/** What the room says, in the masthead link's name. */
+/** All well in the room: the masthead's room button says so (the panel then stays away). */
+const allWell = (page: Page) => page.getByRole('button', { name: 'Room: all well' });
+/** What the room says, in the masthead button's name. */
 const roomSays = (page: Page, note: string) =>
-  expect(page.getByRole('link', { name: /^Room: / })).toHaveAccessibleName(`Room: ${note}`);
-/** Opens your rooms from the masthead link. */
-const openRooms = (page: Page) => page.getByRole('link', { name: /^Room: / }).click();
+  expect(page.getByRole('button', { name: /^Room: / })).toHaveAccessibleName(`Room: ${note}`);
+/** Opens your rooms from the room's card, opened by the masthead button. */
+async function openRooms(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^Room: / }).click();
+  await page
+    .getByRole('dialog', { name: 'Online' })
+    .getByRole('link', { name: 'Your rooms' })
+    .click();
+}
 const firstScore = (page: Page) => page.locator('app-players dd .sr-only').first();
 
 /**
@@ -24,15 +30,16 @@ const firstScore = (page: Page) => page.locator('app-players dd .sr-only').first
  * already seen. Its room sockets pass through the test: `drop()` cuts this device off, as a lost
  * network does (the server is not told), and refuses new sockets until `restore()`.
  */
-async function device(browser: Browser) {
+async function device(browser: Browser, viewport?: { width: number; height: number }) {
   // Each device its own client address, as two real devices have: the API limits rooms created
   // and joined per address and minute, and every local request would otherwise share one. Against
   // a deployed version (E2E_BASE_URL) Cloudflare sets the real address, so nothing is added.
-  const context = await browser.newContext(
-    process.env['E2E_BASE_URL']
+  const context = await browser.newContext({
+    ...(viewport ? { viewport, hasTouch: true } : {}),
+    ...(process.env['E2E_BASE_URL']
       ? {}
-      : { extraHTTPHeaders: { 'cf-connecting-ip': `e2e-${crypto.randomUUID()}` } },
-  );
+      : { extraHTTPHeaders: { 'cf-connecting-ip': `e2e-${crypto.randomUUID()}` } }),
+  });
   await context.addInitScript((key) => {
     localStorage.setItem(
       key,
@@ -148,7 +155,7 @@ test('an invitation to a room that does not exist says so and offers local play'
   await expect(page).toHaveURL(/\/classic$/);
 });
 
-test('the history opens over a room; coming back to a room left asks first, leaving skips it', async ({
+test('the history opens over a room; coming back to a room takes the seat back; deleting asks', async ({
   browser,
 }) => {
   const host = await device(browser);
@@ -175,22 +182,26 @@ test('the history opens over a room; coming back to a room left asks first, leav
   await host.page.getByRole('link', { name: /^Boxes/ }).click();
   await expect(host.page).toHaveURL(/\/dots$/);
   await roomSays(guest.page, 'Rival offline. Waiting…');
+  // Back in the room (here the browser's back): straight in, no asking.
   await host.page.goBack();
-  await expect(online(host.page)).toContainText('You left the room.');
-  await expect(cell(host.page, 0)).toBeDisabled();
-  await online(host.page).getByRole('button', { name: 'Back' }).click();
   await expect(allWell(guest.page)).toBeVisible();
+  await expect(host.page.getByRole('button', { name: 'Back' })).toHaveCount(0);
   await cell(host.page, 4).click();
   await expect(cell(guest.page, 4)).toHaveAccessibleName(/^Cell 5, X/);
 
-  // Your rooms: the room is listed against the guest; its creator deletes it, asked twice, and
-  // the guest hears it is gone.
+  // Your rooms: the room is listed against the guest; its creator deletes it, asked first in a
+  // ticket that says what will happen, and the guest hears it is gone.
   await openRooms(host.page);
   await expect(host.page).toHaveURL(/\/rooms$/);
   const listed = host.page.getByRole('listitem').filter({ hasText: 'Classic' });
   await expect(listed).toContainText('Against a guest');
   await listed.getByRole('button', { name: 'Delete' }).click();
-  await listed.getByRole('button', { name: 'Delete? Press again' }).click();
+  const ask = host.page.getByRole('dialog', { name: 'Delete the Classic room?' });
+  await expect(ask).toContainText('It closes for both of you');
+  await ask.getByRole('button', { name: 'Cancel' }).click();
+  await expect(listed).toBeVisible();
+  await listed.getByRole('button', { name: 'Delete' }).click();
+  await ask.getByRole('button', { name: 'Delete room' }).click();
   await expect(host.page.getByText('You have no open rooms.')).toBeVisible();
   // Coming back, the guest's seat is refused: the room is asked, and says it is gone.
   await guest.page.reload();
@@ -360,6 +371,40 @@ test('two browsers chat in a room: unread on the button, the talk kept across a 
   for (const text of ['Best of three?', 'Deal', 'My move first', 'Still there?']) {
     await expect(chat(host.page).getByText(text)).toBeVisible();
   }
+
+  await host.context.close();
+  await guest.context.close();
+});
+
+test('on a phone the room button keeps to the title’s line, and its card keeps the link at hand', async ({
+  browser,
+}) => {
+  const host = await device(browser, { width: 390, height: 844 });
+  const guest = await device(browser);
+  await host.page.goto('/classic');
+  await host.page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await host.page.getByRole('tab', { name: 'Players' }).click();
+  await host.page.getByRole('radio', { name: 'Online' }).check();
+  await host.page.getByRole('button', { name: 'Invite online' }).click();
+  await expect(host.page).toHaveURL(/\/classic\/online\//);
+  const link = host.page.url();
+  await guest.page.goto(link);
+  await expect(allWell(host.page)).toBeVisible();
+
+  // One masthead line: the title and the room button share it.
+  const title = await host.page.locator('app-brand-title').boundingBox();
+  const button = await allWell(host.page).boundingBox();
+  expect(
+    title && button && Math.abs(title.y + title.height / 2 - (button.y + button.height / 2)),
+  ).toBeLessThan(12);
+
+  // The rival came: the card still offers the link, and the way to every room.
+  await allWell(host.page).click();
+  const card = host.page.getByRole('dialog', { name: 'Online' });
+  await expect(card.getByRole('textbox', { name: 'Room link' })).toHaveValue(link);
+  await expect(card.getByRole('link', { name: 'Your rooms' })).toBeVisible();
+  // It opened in place: the game is still here.
+  await expect(host.page).toHaveURL(/\/classic\/online\//);
 
   await host.context.close();
   await guest.context.close();

@@ -38,6 +38,8 @@ export class OnlinePanel {
    * the rival gone, a problem. All being well, the page keeps its room and the masthead says so.
    */
   readonly when = input<'always' | 'needed'>('always');
+  /** The link at hand however the room stands (the room's card): a rival away may have lost it. */
+  readonly linkAlways = input(false);
 
   protected readonly room = inject(OnlineRoom, { optional: true });
   protected readonly gameId = inject(ONLINE_GAME, { optional: true });
@@ -53,7 +55,7 @@ export class OnlinePanel {
   /** Both players, while the room can be played (not on a problem or after leaving it). */
   protected readonly players = computed((): readonly PresenceView[] => {
     const room = this.room;
-    if (!room || room.problem() || room.left()) {
+    if (!room || room.problem()) {
       return [];
     }
     const t = this.t().online;
@@ -77,10 +79,16 @@ export class OnlinePanel {
   /** Whether the panel shows: always, or only while there is something to say. */
   protected readonly shown = computed(() => this.when() === 'always' || this.note() !== null);
 
+  /** The link shows: while the rival has not come, or always where asked (the room's card). */
+  protected readonly linkShown = computed(() => {
+    const room = this.room;
+    return this.waiting() || (this.linkAlways() && !!room && !room.problem());
+  });
+
   /** The rival has not taken the other seat yet: the link is what matters. */
   protected readonly waiting = computed(() => {
     const room = this.room;
-    return !!room && !room.problem() && !room.left() && room.rival()?.joined === false;
+    return !!room && !room.problem() && room.rival()?.joined === false;
   });
 
   constructor() {

@@ -10,6 +10,11 @@ export interface LibraryMessages {
   readonly show: string;
   /** The badge on the game on screen. */
   readonly playing: string;
+  /** The newest game's label, while it is new. */
+  readonly new: string;
+  /** Finding a game among them all: the field's name, and what it says when none matches. */
+  readonly search: string;
+  readonly noMatch: (query: string) => string;
   /** One line per game; a game added to the catalog needs one in every language. */
   readonly blurbs: Readonly<Record<GameId, string>>;
 }

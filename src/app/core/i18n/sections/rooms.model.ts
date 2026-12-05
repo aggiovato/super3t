@@ -25,9 +25,16 @@ export interface RoomsMessages {
   readonly copy: string;
   readonly copied: string;
   readonly leave: string;
-  readonly leaveConfirm: string;
   readonly close: string;
-  readonly closeConfirm: string;
+  /** The ticket that asks before leaving or closing: the question, what happens, the action. */
+  readonly leaveAsk: (game: string) => string;
+  readonly leaveBody: string;
+  readonly leaveAction: string;
+  readonly closeAsk: (game: string) => string;
+  /** Closing a room: for both players (`rival` the other's name), or one nobody joined yet. */
+  readonly closeBody: (rival: string | null) => string;
+  readonly closeAction: string;
+  readonly cancel: string;
   readonly forget: string;
   readonly closeFailed: string;
 }

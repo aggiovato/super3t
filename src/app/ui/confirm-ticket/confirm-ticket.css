@@ -1,0 +1,29 @@
+/* A question and what it does, in the ticket's own type: the title strong, the sentence quiet. */
+.title {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: var(--text-title--line-height);
+  text-wrap: balance;
+}
+
+.title:focus-visible {
+  outline: none;
+}
+
+.body {
+  max-width: 36ch;
+  /* Clear of the tear line under it. */
+  margin: var(--spacing-stack-tight) 0 var(--spacing-stack);
+  color: var(--color-fg);
+  text-wrap: pretty;
+}
+
+/* Cancel at the left, the action at the right, on one line. */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--spacing-stack);
+}

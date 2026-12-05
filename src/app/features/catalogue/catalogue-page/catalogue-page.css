@@ -294,3 +294,13 @@ h1 {
     transition: none;
   }
 }
+
+/* The search over every game, under the head. */
+.search {
+  width: min(100%, 24rem);
+}
+
+.none {
+  margin: 0;
+  color: var(--color-fg);
+}

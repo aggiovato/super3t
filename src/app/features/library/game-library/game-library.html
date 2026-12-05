@@ -1,18 +1,29 @@
-<a
-  class="game banner"
-  [routerLink]="['/', banner().id]"
-  [attr.aria-current]="banner().playing ? 'page' : null"
-  (click)="chosen.emit(banner().id)"
->
-  <span class="preview"><ng-container [ngComponentOutlet]="banner().preview" /></span>
-  <span class="body">
-    <span class="name">{{ banner().name }}</span>
-    <span class="blurb">{{ banner().blurb }}</span>
-    @if (banner().playing) {
-      <span class="badge">{{ t().library.playing }}</span>
-    }
-  </span>
-</a>
+<app-search-field
+  class="search"
+  [label]="t().library.search"
+  [value]="query()"
+  (searched)="query.set($event)"
+/>
+
+@if (banner(); as banner) {
+  <a
+    class="game banner"
+    [routerLink]="['/', banner.id]"
+    [attr.aria-current]="banner.playing ? 'page' : null"
+    (click)="chosen.emit(banner.id)"
+  >
+    <span class="preview"><ng-container [ngComponentOutlet]="banner.preview" /></span>
+    <span class="body">
+      <span class="name">{{ banner.name }}</span>
+      <span class="blurb">{{ banner.blurb }}</span>
+      @if (banner.playing) {
+        <span class="badge">{{ t().library.playing }}</span>
+      } @else if (banner.fresh) {
+        <span class="badge new">{{ t().library.new }}</span>
+      }
+    </span>
+  </a>
+}
 
 <ul class="cards" role="list">
   @for (card of rest(); track card.id) {
@@ -31,9 +42,15 @@
           <span class="blurb">{{ card.blurb }}</span>
           @if (card.playing) {
             <span class="badge">{{ t().library.playing }}</span>
+          } @else if (card.fresh) {
+            <span class="badge new">{{ t().library.new }}</span>
           }
         </span>
       </a>
     </li>
   }
 </ul>
+
+@if (!banner() && rest().length === 0) {
+  <p class="none" role="status">{{ t().library.noMatch(query()) }}</p>
+}

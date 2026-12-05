@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.lens {
+  position: absolute;
+  left: calc(var(--spacing) * 3);
+  color: var(--color-fg);
+  font-size: var(--text-body);
+  pointer-events: none;
+}
+
+input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3) calc(var(--spacing) * 2)
+    calc(var(--spacing) * 9);
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-fg-strong);
+  font: inherit;
+}
+
+input::placeholder {
+  color: var(--color-fg-disabled);
+}
+
+input:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: 1px;
+}

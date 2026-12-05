@@ -13,11 +13,6 @@ export interface RoomCredentials {
   readonly seat: Seat;
   readonly token: string;
   readonly savedAt: number;
-  /**
-   * This device left the room (navigated away inside the app): coming back, by the browser's back
-   * button or the link, asks before taking the seat again instead of reconnecting silently.
-   */
-  readonly left?: boolean;
   /** The last chat message this device has seen (its `id`): what came after it is unread. */
   readonly readChat?: number;
 }

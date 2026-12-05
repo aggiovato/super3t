@@ -17,7 +17,7 @@
         }
         <!-- Replaces this entry: the back button then skips the room instead of reopening it. -->
         <a app-button="quiet" size="small" [routerLink]="['/', gameId]" [replaceUrl]="true">
-          {{ room.problem() || room.left() ? t().online.playHere : t().online.leave }}
+          {{ room.problem() ? t().online.playHere : t().online.leave }}
         </a>
       </div>
 
@@ -28,14 +28,7 @@
         }
       </div>
 
-      @if (room.left()) {
-        <p class="hint">{{ t().online.leftHint }}</p>
-        <div class="actions">
-          <button app-button="secondary" size="small" (click)="room.rejoin()">
-            {{ t().online.rejoin }}
-          </button>
-        </div>
-      } @else if (room.problem() === 'unreachable') {
+      @if (room.problem() === 'unreachable') {
         <div class="actions">
           <button app-button="secondary" size="small" (click)="room.retry()">
             {{ t().online.retry }}
@@ -43,7 +36,7 @@
         </div>
       }
 
-      @if (waiting() && room.invitation(); as link) {
+      @if (linkShown() && room.invitation(); as link) {
         <div class="share">
           <input
             type="text"
@@ -53,7 +46,7 @@
             [attr.aria-label]="t().online.link"
             (focus)="selectAll($event)"
           />
-          <button app-button="primary" size="small" (click)="share()">
+          <button [app-button]="waiting() ? 'primary' : 'secondary'" size="small" (click)="share()">
             {{ canShare ? t().online.share : copied() ? t().online.copied : t().online.copy }}
           </button>
         </div>

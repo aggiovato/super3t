@@ -22,9 +22,18 @@ export const roomsEs: RoomsMessages = {
   copy: 'Copiar invitación',
   copied: 'Copiada',
   leave: 'Salir',
-  leaveConfirm: '¿Salir? Pulsa otra vez',
   close: 'Eliminar',
-  closeConfirm: '¿Eliminar? Pulsa otra vez',
+  leaveAsk: (game) => `¿Salir de la sala de ${game}?`,
+  leaveBody:
+    'Este dispositivo olvida tu asiento y no podrás volver a entrar. La sala sigue para tu rival.',
+  leaveAction: 'Salir de la sala',
+  closeAsk: (game) => `¿Eliminar la sala de ${game}?`,
+  closeBody: (rival) =>
+    rival
+      ? `Se cierra para los dos: ${rival} ya no podrá jugar en ella. No se puede deshacer.`
+      : 'Se cierra para siempre: nadie podrá entrar con su enlace. No se puede deshacer.',
+  closeAction: 'Eliminar sala',
+  cancel: 'Cancelar',
   forget: 'Quitar',
   closeFailed: 'No se pudo eliminar. Prueba otra vez.',
 };

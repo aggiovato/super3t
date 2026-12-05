@@ -51,14 +51,6 @@ export class RoomMemory {
     this.write(kept);
   }
 
-  /** Marks the seat in `roomId` as left, or taken back; nothing when this device holds none. */
-  setLeft(roomId: string, left: boolean): void {
-    const saved = this.get(roomId);
-    if (saved && !!saved.left !== left) {
-      this.write({ ...this.read(), [roomId]: { ...saved, left } });
-    }
-  }
-
   /** Remembers the last chat message seen in `roomId` on this device; nothing without a seat. */
   setReadChat(roomId: string, id: number): void {
     const saved = this.get(roomId);

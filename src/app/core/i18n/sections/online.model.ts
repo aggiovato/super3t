@@ -34,10 +34,6 @@ export interface OnlineMessages {
     readonly unreachable: string;
   };
   readonly playHere: string;
-  /** This device left the room and came back (the browser's back button, the link again). */
-  readonly left: string;
-  readonly leftHint: string;
-  readonly rejoin: string;
   /** A player's presence, after their name: connected, gone, or not in the room yet. */
   readonly here: string;
   readonly away: string;

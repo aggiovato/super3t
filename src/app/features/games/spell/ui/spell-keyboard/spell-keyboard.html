@@ -1,0 +1,30 @@
+<section class="keyboard" [attr.aria-label]="t().spell.keyboard">
+  @for (row of rows(); track $index; let last = $last; let r = $index) {
+    <div class="row">
+      @for (key of row; track key.letter; let first = $first) {
+        <button
+          type="button"
+          class="key"
+          [style.grid-column-start]="first ? starts()[r] : null"
+          [class.found]="key.state === 'found'"
+          [class.missed]="key.state === 'missed'"
+          [attr.aria-label]="key.label"
+          [disabled]="store.typing() ? false : !store.guessing() || key.state !== 'free'"
+          (click)="press(key.letter)"
+        >
+          {{ key.letter }}
+        </button>
+      }
+      @if (last && store.typing()) {
+        <button
+          type="button"
+          class="key erase"
+          [disabled]="store.typed().length === 0"
+          (click)="store.erase()"
+        >
+          {{ t().spell.erase }}
+        </button>
+      }
+    </div>
+  }
+</section>

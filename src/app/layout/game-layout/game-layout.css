@@ -113,6 +113,8 @@
 }
 
 .library {
+  /* The page's ground behind the library's search as it holds at the top. */
+  --library-surface: var(--color-surface);
   display: none;
 }
 

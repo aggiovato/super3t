@@ -7,6 +7,9 @@ export const libraryEs: LibraryMessages = {
   hide: 'Ocultar juegos',
   show: 'Mostrar juegos',
   playing: 'En juego',
+  new: 'Nuevo',
+  search: 'Buscar un juego',
+  noMatch: (query) => `Ningún juego coincide con «${query}».`,
   blurbs: {
     super3t: 'Nueve tableros: tu jugada elige el del rival.',
     classic: 'El tres en raya de siempre.',
@@ -14,5 +17,6 @@ export const libraryEs: LibraryMessages = {
     fleet: 'Hunde la flota rival.',
     crack: 'Descifra el código del tren rival.',
     drop: 'Suelta vagones y forma un tren de cuatro.',
+    spell: 'Deletrea el destino antes de que salga el tren.',
   },
 };

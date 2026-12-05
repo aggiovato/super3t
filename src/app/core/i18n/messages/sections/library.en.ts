@@ -7,6 +7,9 @@ export const libraryEn: LibraryMessages = {
   hide: 'Hide games',
   show: 'Show games',
   playing: 'Playing',
+  new: 'New',
+  search: 'Find a game',
+  noMatch: (query) => `No game matches “${query}”.`,
   blurbs: {
     super3t: 'Nine boards: your move picks the rival’s.',
     classic: 'The tic tac toe you know.',
@@ -14,5 +17,6 @@ export const libraryEn: LibraryMessages = {
     fleet: 'Sink the rival fleet.',
     crack: 'Crack the rival train’s code.',
     drop: 'Drop coaches, make a train of four.',
+    spell: 'Spell the stop before the train leaves.',
   },
 };
