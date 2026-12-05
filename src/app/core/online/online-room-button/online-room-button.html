@@ -1,12 +1,17 @@
 @if (room) {
-  <a
+  <button
     app-button="quiet"
     size="small"
+    type="button"
     class="room"
-    routerLink="/rooms"
+    [attr.popovertarget]="cardId"
     [attr.aria-label]="t().online.roomState(note())"
   >
     <span class="dot" [class.well]="allWell()" aria-hidden="true"></span>
-    {{ t().online.room }}
-  </a>
+    <span class="word">{{ t().online.room }}</span>
+  </button>
+  <div #card class="card" popover [id]="cardId" role="dialog" [attr.aria-label]="t().online.title">
+    <app-online-panel when="always" [linkAlways]="true" />
+    <a class="rooms" routerLink="/rooms" (click)="close(card)">{{ t().rooms.title }}</a>
+  </div>
 }

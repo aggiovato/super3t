@@ -1,6 +1,6 @@
 /*
- * The room link: a quiet masthead button with a presence dot, signal green filled (with a halo)
- * when all is well and a Seagrass ring otherwise, as the panel's own dots. It opens your rooms.
+ * The room button: a quiet masthead button with a presence dot, signal green filled (with a halo)
+ * when all is well and a Seagrass ring otherwise, as the panel's own dots. It opens the room's card.
  */
 :host {
   display: contents;
@@ -22,4 +22,59 @@
   border-color: var(--color-online);
   background: var(--color-online);
   box-shadow: 0 0 0 0.2rem var(--color-online-halo);
+}
+
+/* Phones: the dot alone, so the masthead keeps the title and its buttons on one line. */
+@media (max-width: 47.99rem) {
+  .word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/*
+ * The card: under the masthead at the page's right edge (the button's side), as wide as the panel
+ * (at most 24rem, the screen's width less the gutters on a phone). The page stays where it was.
+ */
+.card {
+  position: fixed;
+  inset: calc(var(--spacing-fab) + var(--spacing-stack)) var(--spacing-gutter) auto auto;
+  width: min(24rem, 100vw - 2 * var(--spacing-gutter));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.card::backdrop {
+  background: transparent;
+}
+
+.rooms {
+  display: block;
+  margin-top: var(--spacing-stack-tight);
+  padding: var(--spacing-stack-tight) var(--spacing-stack);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-panel);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-align: center;
+}
+
+.rooms:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .rooms:hover {
+    background: var(--color-surface-raised);
+  }
 }

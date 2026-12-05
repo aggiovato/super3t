@@ -1,12 +1,11 @@
 import { DOCUMENT, NgComponentOutlet } from '@angular/common';
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Translator } from '@i18n';
-import { TwoPress } from '@layout';
 import { GAME_PREVIEWS } from '@library';
 import { OnlineRooms, type RememberedRoom } from '@online';
 import type { GameRoomSummary } from '@protocol';
-import { Backdrop, Button, injectBack } from '@ui';
+import { Backdrop, Button, ConfirmTicket, injectBack } from '@ui';
 
 /** How a room stands, as the list reads it. */
 type Standing =
@@ -25,7 +24,8 @@ interface RoomRow {
   /** The server could not be asked: it may come back, but the room can be removed from the list. */
   readonly unreachable: boolean;
   readonly waiting: boolean;
-  readonly confirm: TwoPress;
+  /** The rival's name, once someone took the other seat. */
+  readonly rivalName: string | null;
 }
 
 /**
@@ -34,11 +34,11 @@ interface RoomRow {
  * against whom and the score, or gone), whose it is and when it was last used. Each can be entered
  * (its seat taken back without asking), shared while the rival has not come (its invitation
  * copied), left for good (a guest's seat, forgotten here) or closed for both (the creator's),
- * each of these last two asked twice. A gone room can only be removed from the list.
+ * each of these last two asked first in a confirm ticket that says what will happen. A gone room can only be removed from the list.
  */
 @Component({
   selector: 'app-rooms-page',
-  imports: [Backdrop, Button, NgComponentOutlet],
+  imports: [Backdrop, Button, ConfirmTicket, NgComponentOutlet],
   templateUrl: './rooms-page.html',
   styleUrl: './rooms-page.css',
 })
@@ -76,7 +76,9 @@ export class RoomsPage {
   /** The room whose invitation was just copied. */
   protected readonly copied = signal<string | null>(null);
   protected readonly failed = signal<string | null>(null);
-  private readonly confirms = new Map<string, TwoPress>();
+  /** The room whose leaving or closing the confirm ticket asks about. */
+  protected readonly asking = signal<RoomRow | null>(null);
+  private readonly confirmTicket = viewChild.required(ConfirmTicket);
 
   protected readonly rows = computed((): RoomRow[] => {
     const t = this.t();
@@ -86,11 +88,6 @@ export class RoomsPage {
       const mine = room.seat === 0;
       const standing = standings?.get(room.roomId);
       const when = this.translator.ago(room.savedAt);
-      let confirm = this.confirms.get(room.roomId);
-      if (!confirm) {
-        confirm = new TwoPress();
-        this.confirms.set(room.roomId, confirm);
-      }
       return {
         room,
         mine,
@@ -99,7 +96,6 @@ export class RoomsPage {
         ...this.standingView(standing),
         gone: standing?.kind === 'gone',
         unreachable: standing?.kind === 'unreachable',
-        confirm,
       };
     });
   });
@@ -107,20 +103,20 @@ export class RoomsPage {
   /** How a room stands, in words: waiting, against whom and the score, gone, or unknown. */
   private standingView(
     standing: Standing | undefined,
-  ): Pick<RoomRow, 'status' | 'score' | 'rival' | 'waiting'> {
+  ): Pick<RoomRow, 'status' | 'score' | 'rival' | 'waiting' | 'rivalName'> {
     const words = this.t().rooms;
     if (standing?.kind === 'gone') {
-      return { status: words.gone, score: null, rival: null, waiting: false };
+      return { status: words.gone, score: null, rival: null, waiting: false, rivalName: null };
     }
     if (standing?.kind !== 'ok') {
       const status = this.standings.isLoading() ? words.loading : words.unreachable;
-      return { status, score: null, rival: null, waiting: false };
+      return { status, score: null, rival: null, waiting: false, rivalName: null };
     }
     const { summary } = standing;
     const theirs = summary.you === 0 ? 1 : 0;
     const other = summary.seats[theirs];
     if (!other.taken) {
-      return { status: words.waiting, score: null, rival: null, waiting: true };
+      return { status: words.waiting, score: null, rival: null, waiting: true, rivalName: null };
     }
     const wins = summary.score.wins;
     return {
@@ -128,6 +124,7 @@ export class RoomsPage {
       score: words.score(wins[summary.you], wins[theirs]),
       rival: other.online ? 'online' : 'away',
       waiting: false,
+      rivalName: other.alias ?? words.guest,
     };
   }
 
@@ -135,9 +132,8 @@ export class RoomsPage {
     return this.previews[room.gameId];
   }
 
-  /** Into the room's game, its seat taken back at once. */
+  /** Into the room's game: its seat is taken back at once, as any way back into a room. */
   protected enter(room: RememberedRoom): void {
-    this.rooms.enter(room.roomId);
     void this.router.navigate(['/', room.gameId, 'online', room.roomId]);
   }
 
@@ -154,15 +150,36 @@ export class RoomsPage {
   protected forget(row: RoomRow): void {
     this.failed.set(null);
     this.rooms.leave(row.room.roomId);
-    this.confirms.delete(row.room.roomId);
     this.listed.set(this.rooms.mine());
   }
 
-  /** Leaves (a guest's seat) or closes (the creator's room), on the second press. */
-  protected async drop(row: RoomRow): Promise<void> {
-    if (!row.confirm.press()) {
+  /** Asks before leaving (a guest's seat) or closing (the creator's room): a ticket says what. */
+  protected ask(row: RoomRow): void {
+    this.asking.set(row);
+    this.confirmTicket().open();
+  }
+
+  /** The question the ticket asks about the room it was opened for. */
+  protected readonly question = computed(() => {
+    const row = this.asking();
+    const words = this.t().rooms;
+    if (!row) return { title: '', body: '', action: '' };
+    return row.mine
+      ? {
+          title: words.closeAsk(row.name),
+          body: words.closeBody(row.rivalName),
+          action: words.closeAction,
+        }
+      : { title: words.leaveAsk(row.name), body: words.leaveBody, action: words.leaveAction };
+  });
+
+  /** Leaves or closes the room the ticket asked about, once confirmed. */
+  protected async drop(): Promise<void> {
+    const row = this.asking();
+    if (!row) {
       return;
     }
+    this.asking.set(null);
     this.failed.set(null);
     if (row.mine) {
       try {
@@ -174,7 +191,6 @@ export class RoomsPage {
     } else {
       this.rooms.leave(row.room.roomId);
     }
-    this.confirms.delete(row.room.roomId);
     this.listed.set(this.rooms.mine());
   }
 }

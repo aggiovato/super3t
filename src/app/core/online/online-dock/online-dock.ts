@@ -11,7 +11,11 @@ const COPIED_MS = 2000;
 const PASSING_MS = 1500;
 
 /** The one thing the bar offers to do, if anything. */
-type DockAction = 'share' | 'rejoin' | 'retry' | 'local';
+/**
+ * `share` the link while the rival has not come (the one move); `reshare` it, quietly, while they
+ * are away (they may have lost it); `retry` the server; play `local` instead of a room gone.
+ */
+type DockAction = 'share' | 'reshare' | 'retry' | 'local';
 /** The rival, as the panel's dots show them: in the room, gone, or not in yet. */
 type Presence = 'here' | 'away' | 'notYet';
 
@@ -25,9 +29,9 @@ interface DockState {
  * The room on phones: a bar docked at the bottom, between the games' button and the chat's, at
  * their height, while the room has something to say. The rival's dot (its shape as on the panel),
  * one short line, and at most one action: share the link (Apricot: the one move while the rival has
- * not come; the chat's button steps aside meanwhile, there is nobody to talk to), go back into the
- * room, retry, or play here instead of a room that is gone (its entry replaced, so going back skips
- * it). What needs acting on shows at once; a passing state (a reconnection, the rival away) only
+ * not come; the chat's button steps aside meanwhile, there is nobody to talk to), share it again
+ * while the rival is away (secondary: they may have lost it), retry, or play here instead of a room
+ * that is gone (its entry replaced, so going back skips it). What needs acting on shows at once; a passing state (a reconnection, the rival away) only
  * once it lasts, so a blink of the network never makes the bar flicker. On wide screens the page
  * shows the whole panel under the score instead.
  */
@@ -55,7 +59,6 @@ export class OnlineDock {
       const note = problem === 'unreachable' ? online.dock.unreachable : online.problems[problem];
       return { note, action: problem === 'unreachable' ? 'retry' : 'local', rival: null };
     }
-    if (room.left()) return { note: online.left, action: 'rejoin', rival: null };
     const connection = room.connection();
     if (connection === 'reconnecting')
       return { note: online.dock.reconnecting, action: null, rival: null };
@@ -63,7 +66,7 @@ export class OnlineDock {
     const rival = room.rival();
     if (rival && !rival.joined)
       return { note: online.dock.waiting, action: 'share', rival: 'notYet' };
-    if (rival && !rival.online) return { note: online.dock.away, action: null, rival: 'away' };
+    if (rival && !rival.online) return { note: online.dock.away, action: 'reshare', rival: 'away' };
     return null;
   });
 
@@ -73,7 +76,8 @@ export class OnlineDock {
   constructor() {
     effect((onCleanup) => {
       const state = this.state();
-      if (!state || state.action) {
+      // What needs acting on shows at once; the rival away is a passing state, even with its link.
+      if (!state || (state.action && state.action !== 'reshare')) {
         this.shown.set(state);
         return;
       }

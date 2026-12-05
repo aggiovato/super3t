@@ -22,9 +22,18 @@ export const roomsEn: RoomsMessages = {
   copy: 'Copy invitation',
   copied: 'Copied',
   leave: 'Leave',
-  leaveConfirm: 'Leave? Press again',
   close: 'Delete',
-  closeConfirm: 'Delete? Press again',
+  leaveAsk: (game) => `Leave the ${game} room?`,
+  leaveBody:
+    'This device forgets your seat and you cannot come back in. The room goes on for your rival.',
+  leaveAction: 'Leave the room',
+  closeAsk: (game) => `Delete the ${game} room?`,
+  closeBody: (rival) =>
+    rival
+      ? `It closes for both of you: ${rival} can no longer play in it. This cannot be undone.`
+      : 'It closes for good: nobody can come in with its link. This cannot be undone.',
+  closeAction: 'Delete room',
+  cancel: 'Cancel',
   forget: 'Remove',
   closeFailed: 'It could not be deleted. Try again.',
 };

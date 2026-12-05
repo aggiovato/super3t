@@ -249,21 +249,16 @@ describe('an online room', () => {
     expect(last().sent).toEqual([{ type: 'rematch', game: 3 }]);
   });
 
-  it('closes its socket when the route goes, and asks before taking the seat back', async () => {
+  it('closes its socket when the route goes, and takes the seat back on coming in again', async () => {
     const first = await open();
     first.last().open();
     first.injector.destroy();
     expect(first.room.connection()).toBe('closed');
-    expect(TestBed.inject(RoomMemory).get('room-1')?.left).toBe(true);
 
-    // Back in the room (the back button, the link again): it waits for the player.
+    // Back in the room (the back button, the rooms' list, the link again): straight in, no asking.
     const again = await open();
-    expect(again.room.left()).toBe(true);
-    expect(again.sockets).toHaveLength(0);
-    again.room.rejoin();
-    expect(again.room.left()).toBe(false);
     expect(again.sockets).toHaveLength(1);
-    expect(TestBed.inject(RoomMemory).get('room-1')?.left).toBe(false);
+    expect(again.room.connection()).not.toBe('closed');
   });
 
   it('keeps a placement on its way when the rival places first, until the state carries it', async () => {

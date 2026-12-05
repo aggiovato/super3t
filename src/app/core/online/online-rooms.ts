@@ -24,11 +24,6 @@ export class OnlineRooms {
     return this.api.summary(room.roomId, room.token);
   }
 
-  /** Enters `room` again from the list: its seat is taken back without asking. */
-  enter(roomId: string): void {
-    this.credentials.setLeft(roomId, false);
-  }
-
   /** Leaves `room` for good on this device: its seat is forgotten; the room goes on for the other. */
   leave(roomId: string): void {
     this.credentials.forget(roomId);

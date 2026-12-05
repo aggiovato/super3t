@@ -132,11 +132,6 @@ p {
   margin-inline-start: auto;
 }
 
-/* Asked once: the second press confirms, the word says so in Chalk. */
-.drop.asking {
-  color: var(--color-fg-strong);
-}
-
 .failed {
   margin-top: var(--spacing-stack-tight);
   color: var(--color-fg-strong);

@@ -14,9 +14,9 @@
           {{ copied() ? t().online.copied : t().online.share }}
         </button>
       }
-      @case ('rejoin') {
-        <button app-button="secondary" size="small" (click)="room.rejoin()">
-          {{ t().online.rejoin }}
+      @case ('reshare') {
+        <button app-button="secondary" size="small" (click)="share()">
+          {{ copied() ? t().online.copied : t().online.share }}
         </button>
       }
       @case ('retry') {

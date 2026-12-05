@@ -51,18 +51,8 @@
                     {{ t().rooms.forget }}
                   </button>
                 }
-                <button
-                  app-button="quiet"
-                  size="small"
-                  class="drop"
-                  [class.asking]="row.confirm.pending()"
-                  (click)="drop(row)"
-                >
-                  @if (row.mine) {
-                    {{ row.confirm.pending() ? t().rooms.closeConfirm : t().rooms.close }}
-                  } @else {
-                    {{ row.confirm.pending() ? t().rooms.leaveConfirm : t().rooms.leave }}
-                  }
+                <button app-button="quiet" size="small" class="drop" (click)="ask(row)">
+                  {{ row.mine ? t().rooms.close : t().rooms.leave }}
                 </button>
                 @if (row.mine && row.waiting) {
                   <button app-button="quiet" size="small" (click)="copy(row.room)">
@@ -88,3 +78,12 @@
     }
   </main>
 </div>
+
+<!-- Asks before leaving or closing a room: what will happen, then the action. -->
+<app-confirm-ticket
+  [title]="question().title"
+  [body]="question().body"
+  [confirmLabel]="question().action"
+  [cancelLabel]="t().rooms.cancel"
+  (confirmed)="drop()"
+/>
