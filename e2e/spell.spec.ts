@@ -66,4 +66,26 @@ test.describe('stop spell', () => {
     await page.keyboard.type('sol');
     await expect(status(page)).toContainText('is aboard');
   });
+
+  test('every letter key is as wide as the others, and the word keeps clear of the board’s edge', async ({
+    page,
+  }) => {
+    await page.goto('/spell');
+    await expect(status(page)).toContainText('types the destination');
+    await press(page, ...'FERROCARRIL');
+    const keys = page
+      .getByRole('region', { name: 'Ticket office keyboard' })
+      .locator('.key:not(.erase)');
+    const widths: number[] = [];
+    for (const key of await keys.all()) {
+      widths.push(Math.round((await key.boundingBox())?.width ?? 0));
+    }
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    const board = await page.locator('.board').boundingBox();
+    const word = await page.locator('.word').boundingBox();
+    expect(board && word && word.x - board.x).toBeGreaterThanOrEqual(12);
+    expect(board && word && board.x + board.width - (word.x + word.width)).toBeGreaterThanOrEqual(
+      12,
+    );
+  });
 });

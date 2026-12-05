@@ -1,10 +1,11 @@
 <section class="keyboard" [attr.aria-label]="t().spell.keyboard">
-  @for (row of rows(); track $index; let last = $last) {
+  @for (row of rows(); track $index; let last = $last; let r = $index) {
     <div class="row">
-      @for (key of row; track key.letter) {
+      @for (key of row; track key.letter; let first = $first) {
         <button
           type="button"
           class="key"
+          [style.grid-column-start]="first ? starts()[r] : null"
           [class.found]="key.state === 'found'"
           [class.missed]="key.state === 'missed'"
           [attr.aria-label]="key.label"

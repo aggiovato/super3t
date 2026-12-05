@@ -22,6 +22,14 @@ interface Key {
 }
 
 /**
+ * The keyboard's grid: 20 half columns, a letter taking two, so every key in every row has one
+ * width; Borrar takes three letters' room. Each row starts where it centres: its first key's line.
+ */
+const HALVES = 20;
+const ERASE_SPAN = 6;
+const startOf = (halves: number): number => Math.floor((HALVES - halves) / 2) + 1;
+
+/**
  * The ticket office keyboard: the letters as on a phone (Ñ whenever the word may hold one). While the word is set its
  * keys type it, with Borrar at the end; while it is spelt each key tries its letter, and a key
  * tried keeps how it went: found (solid, underlined) or missed (struck through). Typing letters,
@@ -48,6 +56,14 @@ export class SpellKeyboard {
     if (this.lang() === 'es' || store.mode() !== 'computer') return true;
     return (store.game().word ?? '').includes('Ñ');
   });
+
+  /** Where each row's first key starts, so the row sits centred on the grid. */
+  protected readonly starts = computed(() =>
+    this.rows().map((row, index) => {
+      const erase = index === 2 && this.store.typing() ? ERASE_SPAN : 0;
+      return startOf(row.length * 2 + erase);
+    }),
+  );
 
   protected readonly rows = computed((): readonly (readonly Key[])[] => {
     const guesses = new Map(this.store.view().guesses.map((guess) => [guess.letter, guess.found]));
