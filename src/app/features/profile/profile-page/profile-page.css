@@ -49,6 +49,8 @@ h2 {
 
 .main {
   display: grid;
+  /* One column no wider than the page: a row that scrolls (the season's games) never widens it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-stack-loose);
   align-items: start;
 }

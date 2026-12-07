@@ -1,16 +1,26 @@
 @if (games().length > 0) {
   <section class="season" aria-labelledby="season-title">
     <h2 id="season-title">{{ t().account.stats.byGame }}</h2>
+    @if (searchable()) {
+      <app-search-field
+        class="search"
+        [label]="t().library.search"
+        [value]="query()"
+        (searched)="query.set($event)"
+      />
+    }
     <div class="pills" role="group" [attr.aria-label]="t().account.stats.byGame">
-      @for (id of games(); track id) {
+      @for (id of shown(); track id) {
         <button
           type="button"
           class="pill"
-          [attr.aria-pressed]="chosen() === id"
+          [attr.aria-pressed]="current() === id"
           (click)="chosen.set(id)"
         >
           {{ nameOf(id) }}
         </button>
+      } @empty {
+        <p class="none" role="status">{{ t().library.noMatch(query()) }}</p>
       }
     </div>
 

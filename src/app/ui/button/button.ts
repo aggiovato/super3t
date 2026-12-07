@@ -14,7 +14,9 @@ export type ButtonVariant = 'primary' | 'secondary' | 'quiet';
   host: {
     '[class]': "'btn-' + variant()",
     '[class.small]': "size() === 'small'",
-    '[attr.type]': "isButton ? 'button' : null",
+    // A button is a plain button unless it says otherwise (`type="submit"` sends its form); a link
+    // keeps no type.
+    '[attr.type]': 'isButton ? type() : null',
   },
 })
 export class Button {
@@ -24,4 +26,6 @@ export class Button {
 
   readonly variant = input<ButtonVariant>('secondary', { alias: 'app-button' });
   readonly size = input<'regular' | 'small'>('regular');
+  /** The native button's type: `button` by default, so no button sends a form by accident. */
+  readonly type = input<'button' | 'submit' | 'reset'>('button');
 }

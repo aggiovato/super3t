@@ -7,6 +7,17 @@ new version and date.
 
 ## [Unreleased]
 
+### Added
+
+- A search over the games in your profile's season, once you have played many.
+
+### Fixed
+
+- A new alias is saved again: the profile's Save button sent nothing (the app's buttons dropped
+  the submit type they were given).
+- Your profile fits a phone's width: the row of games scrolls on its own instead of widening the
+  whole page.
+
 ## [0.13.0] - 2026-12-05
 
 ### Added
