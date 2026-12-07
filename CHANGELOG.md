@@ -7,6 +7,8 @@ new version and date.
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-07
+
 ### Added
 
 - A search over the games in your profile's season, once you have played many.
@@ -485,7 +487,8 @@ First production release: Ultimate Tic Tac Toe for two people on one device.
 - Continuous integration with deploys to Netlify: a preview for every pull request and production
   for every version tag.
 
-[Unreleased]: https://github.com/aggiovato/super3t/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/aggiovato/super3t/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/aggiovato/super3t/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/aggiovato/super3t/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/aggiovato/super3t/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/aggiovato/super3t/compare/v0.11.0...v0.12.0
